@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 
 <body data-page="meals">
@@ -39,6 +39,15 @@
           <button type="button" data-action="new">＋ Add your own meal</button>
         </div>
         <p class="hint"><span id="mealCount"></span> · new ones can be added from <a href="ideas.html">New ideas</a></p>
+      </section>
+
+      <section id="newBox" class="card banner" hidden>
+        <div class="card-head">
+          <h2>Newly added recipes</h2>
+          <button type="button" class="ghost small" data-action="new-all">Add them all</button>
+        </div>
+        <p class="hint">Added from recipe links in the last 30 days. Add the ones you'd eat to your list.</p>
+        <div id="newList" class="new-list"></div>
       </section>
 
       <div id="mealList" class="meal-grid"></div>
@@ -111,10 +120,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="assets/config.js?v=3"></script>
-  <script src="assets/meals-data.js?v=3"></script>
-  <script src="assets/app.js?v=3"></script>
-  <script src="assets/meals.js?v=3"></script>
+  <script src="assets/config.js?v=4"></script>
+  <script src="assets/meals-data.js?v=4"></script>
+  <script src="assets/added-meals.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
+  <script src="assets/meals.js?v=4"></script>
 </body>
 
 </html>

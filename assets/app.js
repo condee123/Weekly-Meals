@@ -4,7 +4,7 @@
 //  weekly ideas, navigation and footer)
 // ==========================================================================
 
-const APP_VERSION = '3';
+const APP_VERSION = '4';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const UNITS = ['', 'g', 'ml', 'tbsp', 'tsp', 'clove', 'tin', 'jar', 'pack', 'cube', 'bunch', 'thumb'];
@@ -245,8 +245,16 @@ function setSyncBadge(text) {
 
 function allMeals() { return App.state.meals; }
 
-// Every meal the site knows about: the original list plus the ideas list
-const BUILT_IN_MEALS = [...MY_MEALS, ...IDEAS_POOL];
+// Every meal the site knows about: the original list, the ideas list and meals added from recipe links
+const ADDED = typeof ADDED_MEALS !== 'undefined' ? ADDED_MEALS : [];
+const BUILT_IN_MEALS = [...ADDED, ...MY_MEALS, ...IDEAS_POOL].filter((m, i, all) => all.findIndex(x => x.id === m.id) === i);
+const NEW_FOR_DAYS = 30;
+
+// Meals added from a recipe link in the last 30 days
+function isNewlyAdded(m) {
+  if (!m || !m.added) return false;
+  return (Date.now() - parseISO(m.added).getTime()) / 86400000 <= NEW_FOR_DAYS;
+}
 
 function builtInMeal(id) { return BUILT_IN_MEALS.find(m => m.id === id) || null; }
 
@@ -408,7 +416,8 @@ function pickIdeas(key, seed, exclude = []) {
   const hasHistory = Object.keys(weights).length > 0;
   const scored = ideaCandidates(exclude).map(m => {
     const score = (m.tags || []).reduce((s, t) => s + (weights[t] || 0), 0);
-    return { id: m.id, score: (hasHistory ? score : 0) + rand() * 2.5 };   // a little randomness keeps it fresh
+    const fresh = isNewlyAdded(m) ? 4 : 0;                                // newly added recipes come up first
+    return { id: m.id, score: (hasHistory ? score : 0) + rand() * 2.5 + fresh };   // a little randomness keeps it fresh
   }).sort((a, b) => b.score - a.score);
   return scored.slice(0, IDEAS_PER_WEEK).map(s => s.id);
 }

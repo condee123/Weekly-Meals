@@ -1,3 +1,8 @@
+# Version 4: adding meals from recipe links
+* **Send Claude a recipe link in chat** and it reads the recipe, writes the meal (name, serves, ingredients with amounts and aisles, tags, source, link) into `assets/added-meals.js` and pushes it here. No API key or extra account is needed.
+* New recipes join the full list for every user, show in a **Newly added recipes** box on **Our meals** for 30 days (Add / Not for us / Add them all), carry a **New** tag in the meal picker, and come up first in New ideas while they're new.
+* Files: `assets/added-meals.js` (new), `assets/app.js`, `assets/meals.js`, `assets/style.css`, `meals.html`, `README.md`; every other `.html` only has the new script line and the `?v=4` stamp. No `firestore.rules` change.
+
 # Version 3: a login for each person
 * **New sign-in page** (`index.html`): choose your name from the list and enter your password, or pick **＋ New user…** to create one (name + password). You stay signed in on that phone until you press **Sign out** (top bar or Settings).
 * **Everyone has their own meals.** A new user starts by ticking the meals they usually eat from the full list (the original 23 plus the ideas). Random picks, the drop-downs and New ideas only use that person's list. **Our meals > Choose from the full list** adds more later.

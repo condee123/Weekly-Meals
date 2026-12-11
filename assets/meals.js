@@ -15,6 +15,21 @@ function drawMeals() {
   meals.sort((a, b) => (sort === 'popular' ? (counts[b.id] || 0) - (counts[a.id] || 0) : 0) || a.name.localeCompare(b.name));
 
   $('#mealCount').textContent = `${allMeals().length} meals`;
+
+  // Newly added recipes this user hasn't added yet
+  const fresh = ADDED.filter(m => isNewlyAdded(m) && !inLibrary(m.id) && !App.state.dismissed.includes(m.id));
+  $('#newBox').hidden = !fresh.length;
+  $('#newList').innerHTML = fresh.map(m => `
+    <div class="new-item">
+      <div>
+        <b>${esc(m.name)}</b>
+        <span class="hint">${esc([mealSourceText(m), ...(m.tags || []).slice(0, 3)].filter(Boolean).join(' · '))}${m.link ? ` · <a href="${esc(m.link)}" target="_blank" rel="noopener">recipe ↗</a>` : ''}</span>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="small" data-action="new-add" data-id="${esc(m.id)}">＋ Add</button>
+        <button type="button" class="ghost small" data-action="new-skip" data-id="${esc(m.id)}">Not for us</button>
+      </div>
+    </div>`).join('');
   $('#mealList').innerHTML = meals.map(m => `
     <article class="meal-card">
       <div class="meal-card-head">
@@ -132,7 +147,7 @@ function drawPicker() {
     <label class="pick-item${picked.has(m.id) ? ' on' : ''}">
       <input type="checkbox" data-pick="${esc(m.id)}"${picked.has(m.id) ? ' checked' : ''}>
       <span>
-        <b>${esc(m.name)}</b>
+        <b>${esc(m.name)}</b>${isNewlyAdded(m) ? ' <span class="pill pill--match">New</span>' : ''}
         <span class="hint">${(m.tags || []).slice(0, 4).map(esc).join(' · ')}</span>
       </span>
     </label>`).join('') || '<p class="empty">No more meals match. Add your own instead.</p>';
@@ -179,6 +194,22 @@ document.addEventListener('click', e => {
     case 'edit': openEditor(b.dataset.id); break;
     case 'new': openEditor(''); break;
     case 'pick': openPicker(); break;
+    case 'new-add':
+      addIdeaToLibrary(b.dataset.id);
+      toast(`${mealById(b.dataset.id).name} added`);
+      drawMeals();
+      break;
+    case 'new-skip':
+      App.state.dismissed.push(b.dataset.id);
+      saveState();
+      drawMeals();
+      break;
+    case 'new-all':
+      ADDED.filter(m => isNewlyAdded(m) && !inLibrary(m.id) && !App.state.dismissed.includes(m.id)).forEach(m => App.state.meals.push(clone(m)));
+      saveState();
+      toast('Added');
+      drawMeals();
+      break;
     case 'pick-add': addPicked(); break;
     case 'pick-cancel': closePicker(); break;
     case 'pick-own': $('#picker').hidden = true; openEditor(''); break;

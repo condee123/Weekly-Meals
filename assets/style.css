@@ -312,6 +312,8 @@ button.linkbtn:hover { background: none; color: #fff; text-decoration: underline
 .pick-bar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 35%); }
 .banner { border-color: var(--primary-2); }
 .banner p { margin: 0; }
+.new-list { display: grid; gap: 8px; margin-top: 12px; }
+.new-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
 
 /* ---------- Phones ---------- */
 
