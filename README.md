@@ -1,3 +1,8 @@
+# Version 2: Firebase connected
+* `assets/config.js` now holds the Firebase project **weekly-meals-b3dfb**. Sign in on each phone under **Settings > Share between phones** with the household login to sync meals, plans and shopping lists.
+* Firestore must be created and `firestore.rules` published in that project, with `condee123.github.io` in Authentication > Settings > Authorised domains.
+* Files: `assets/config.js`, `assets/app.js` (version number), `README.md`; every `.html` only has the `?v=2` stamp.
+
 # Version 1: first version
 * New site: plan a meal for each night of the week, pick them yourself or with the random generator, set how many people are eating each night, and get one combined shopping list.
 * Files: every file is new (`index.html`, `shopping.html`, `meals.html`, `ideas.html`, `settings.html`, `assets/style.css`, `assets/app.js`, `assets/meals-data.js`, `assets/config.js`, `assets/week.js`, `assets/shopping.js`, `assets/meals.js`, `assets/ideas.js`, `assets/settings.js`, `firestore.rules`, `README.md`).
@@ -35,10 +40,10 @@ Each meal's quantities are for its `serves` number (4 for all the starting meals
 
 ## Share between phones (optional, Firebase)
 Without this, each phone keeps its own plans.
-1. In the [Firebase console](https://console.firebase.google.com) create a project (e.g. `weekly-meals`). Add a **Web app** and copy its `firebaseConfig` into `assets/config.js` in place of `null`.
-2. **Authentication > Sign-in method:** turn on Email/Password. **Users > Add user:** create one household login (email and password).
+1. (Done: project `weekly-meals-b3dfb`.) In the [Firebase console](https://console.firebase.google.com) create a project (e.g. `weekly-meals`). Add a **Web app** and copy its `firebaseConfig` into `assets/config.js` in place of `null`.
+2. **Security > Authentication > Sign-in method:** turn on Email/Password. **Users > Add user:** create one household login (email and password).
 3. **Firestore Database > Create database**, then **Rules:** paste `firestore.rules` and Publish.
-4. **Authentication > Settings > Authorised domains:** add `condee123.github.io`.
+4. **Security > Authentication > Settings > Authorised domains:** add `condee123.github.io`.
 5. On each phone open Settings and sign in with the household login. The first phone to sign in uploads what it has; after that every change syncs to all of them.
 
 Data is one document per household login: `households/{uid}`.

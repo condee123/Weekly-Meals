@@ -4,7 +4,7 @@
 //  weekly ideas, navigation and footer)
 // ==========================================================================
 
-const APP_VERSION = '1';
+const APP_VERSION = '2';
 const STORE_KEY = 'weeklyMeals.v1';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
