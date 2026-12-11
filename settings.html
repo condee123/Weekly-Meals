@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Weekly Meals – Settings</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css?v=1">
+</head>
+
+<body data-page="settings">
+  <header class="topbar">
+    <a class="brand" href="index.html">Weekly Meals</a>
+    <nav id="nav" aria-label="Main"></nav>
+  </header>
+
+  <main>
+    <div class="eyebrow">Settings</div>
+    <h1>Settings</h1>
+
+    <section class="card">
+      <h2>Planning</h2>
+      <form id="prefsForm">
+        <div class="form-grid">
+          <div>
+            <label for="startDay">Week starts on <span class="hint">usually the day you do the big shop</span></label>
+            <select id="startDay"></select>
+          </div>
+          <div>
+            <label for="defaultPeople">People eating each night <span class="hint">used for new weeks; change any night on This week</span></label>
+            <input id="defaultPeople" type="number" min="1" max="20">
+          </div>
+        </div>
+        <button type="submit">Save</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Share between phones</h2>
+      <div id="syncOff">
+        <p class="lead">At the moment everything is saved on this device only. To have the same meals and shopping list on every phone, set up the free Firebase connection described in <b>README.md</b> (step "Share between phones").</p>
+      </div>
+      <div id="syncOn" hidden>
+        <form id="signInForm">
+          <p class="lead">Sign in with the household login created in Firebase. Every phone signed in with it sees the same plans and shopping list.</p>
+          <div class="form-grid">
+            <div>
+              <label for="email">Email</label>
+              <input id="email" type="email" autocomplete="username" required>
+            </div>
+            <div>
+              <label for="pw">Password</label>
+              <input id="pw" type="password" autocomplete="current-password" required>
+            </div>
+          </div>
+          <button type="submit">Sign in</button>
+          <p id="syncMsg" class="note" role="status" aria-live="polite"></p>
+        </form>
+        <div id="signedIn" hidden>
+          <p class="lead">Signed in as <b id="whoami"></b>. Changes sync to every phone signed in with this login.</p>
+          <button type="button" class="ghost" data-action="sign-out">Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Backup</h2>
+      <p class="lead">Download a copy of your meals and plans, or load one back in (for example onto a new phone).</p>
+      <div class="toolbar">
+        <button type="button" class="ghost" data-action="backup">Download backup</button>
+        <label class="button ghost-label" for="restoreFile">Restore a backup</label>
+        <input id="restoreFile" type="file" accept="application/json,.json" class="sr-only">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Start again</h2>
+      <p class="lead">Deletes every planned week and puts the meal list back to the original 23 meals.</p>
+      <button type="button" class="red" data-action="reset">Reset everything</button>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/meals-data.js?v=1"></script>
+  <script src="assets/app.js?v=1"></script>
+  <script src="assets/settings.js?v=1"></script>
+</body>
+
+</html>

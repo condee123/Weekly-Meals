@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Weekly Meals – Our meals</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css?v=1">
+</head>
+
+<body data-page="meals">
+  <header class="topbar">
+    <a class="brand" href="index.html">Weekly Meals</a>
+    <nav id="nav" aria-label="Main"></nav>
+  </header>
+
+  <main>
+    <div class="eyebrow">Meal library</div>
+    <h1>Our meals</h1>
+
+    <div id="library">
+      <p class="lead">Every meal the planner can choose from. Open one to change its ingredients and quantities; the shopping list uses these.</p>
+
+      <section class="card">
+        <div class="filters">
+          <label for="search" class="sr-only">Search meals</label>
+          <input id="search" type="search" placeholder="Search by name, tag (chicken, pasta, curry…) or source">
+          <label for="sort" class="sr-only">Sort</label>
+          <select id="sort">
+            <option value="name">A to Z</option>
+            <option value="popular">Most chosen</option>
+          </select>
+          <button type="button" data-action="new">＋ Add a meal</button>
+        </div>
+        <p class="hint"><span id="mealCount"></span> · new ones can be added from <a href="ideas.html">New ideas</a></p>
+      </section>
+
+      <div id="mealList" class="meal-grid"></div>
+    </div>
+
+    <section id="editor" class="card" hidden>
+      <h2 id="edTitle">Edit meal</h2>
+      <form id="edForm">
+        <div class="form-grid">
+          <div class="wide">
+            <label for="edName">Meal name</label>
+            <input id="edName" required>
+          </div>
+          <div>
+            <label for="edSource">Where the recipe is from <span class="hint">e.g. Mob, BBC, Photos</span></label>
+            <input id="edSource">
+          </div>
+          <div>
+            <label for="edServes">Quantities below serve <span class="hint">number of people</span></label>
+            <input id="edServes" type="number" min="1" max="20" required>
+          </div>
+          <div class="wide">
+            <label for="edTags">Tags <span class="hint">separated by commas, e.g. chicken, italian, pasta, quick. These shape the weekly ideas.</span></label>
+            <input id="edTags">
+          </div>
+          <div class="wide">
+            <label for="edLink">Recipe link <span class="hint">optional</span></label>
+            <input id="edLink" type="url" placeholder="https://">
+          </div>
+          <div class="wide">
+            <label for="edNotes">Notes <span class="hint">optional</span></label>
+            <textarea id="edNotes"></textarea>
+          </div>
+        </div>
+
+        <h2>Ingredients</h2>
+        <div class="ing-head">
+          <span>Ingredient</span><span>Qty</span><span>Unit</span><span>Aisle</span><span></span>
+        </div>
+        <div id="ingRows"></div>
+        <button type="button" class="ghost small" data-action="add-ing">＋ Add ingredient</button>
+
+        <p id="edMsg" class="note note--error" role="alert"></p>
+        <div class="toolbar">
+          <button type="submit">Save meal</button>
+          <button type="button" class="ghost" data-action="ed-cancel">Cancel</button>
+          <button type="button" id="edDelete" class="red" data-action="ed-delete">Remove meal</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/meals-data.js?v=1"></script>
+  <script src="assets/app.js?v=1"></script>
+  <script src="assets/meals.js?v=1"></script>
+</body>
+
+</html>

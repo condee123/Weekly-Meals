@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Weekly Meals – Shopping list</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/style.css?v=1">
+</head>
+
+<body data-page="shopping">
+  <header class="topbar">
+    <a class="brand" href="index.html">Weekly Meals</a>
+    <nav id="nav" aria-label="Main"></nav>
+  </header>
+
+  <main>
+    <div class="eyebrow">Shopping list</div>
+    <h1>What to buy</h1>
+    <p class="lead">Everything for the week's meals, scaled to the number of people each night and added together. Tick things off as you go.</p>
+
+    <section class="card no-print">
+      <div class="week-head">
+        <button type="button" class="ghost" data-action="prev" aria-label="Previous week">←</button>
+        <div class="week-title">
+          <strong id="weekTitle"></strong>
+          <div id="weekSub" class="lead"></div>
+        </div>
+        <button type="button" class="ghost" data-action="next" aria-label="Next week">→</button>
+        <button type="button" class="ghost small" data-action="now">This week</button>
+      </div>
+    </section>
+
+    <div class="shop-layout">
+      <div>
+        <section class="card">
+          <div class="card-head no-print">
+            <span id="progress" class="progress" role="status" aria-live="polite"></span>
+            <div class="toolbar">
+              <label class="toggle" for="hideDone">
+                <input id="hideDone" type="checkbox">
+                Hide ticked
+              </label>
+              <button type="button" class="ghost small" data-action="untick">Untick all</button>
+              <button type="button" class="ghost small" data-action="copy">Copy</button>
+              <button type="button" class="ghost small" data-action="share">Share</button>
+              <button type="button" class="ghost small" data-action="print">Print</button>
+            </div>
+          </div>
+          <div id="shopList">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <details class="cupboard-box" open>
+            <summary>Check the cupboard <span id="cupCount" class="pill"></span></summary>
+            <p class="hint">Herbs, spices, oils, stock cubes and other things you usually already have. Tick them if you need to buy them, or ignore them.</p>
+            <div id="cupList"></div>
+          </details>
+        </section>
+      </div>
+
+      <aside class="shop-side">
+        <section class="card">
+          <h2>Meals this week</h2>
+          <ul id="weekMeals" class="week-meals"></ul>
+          <p class="hint"><a href="index.html">Change the meals →</a></p>
+        </section>
+        <section class="card">
+          <h2>Add an extra item</h2>
+          <form id="extraForm" class="extra-form">
+            <label for="extraItem" class="sr-only">Extra item</label>
+            <input id="extraItem" placeholder="e.g. Milk, bin bags" autocomplete="off">
+            <button type="submit">Add</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="assets/config.js?v=1"></script>
+  <script src="assets/meals-data.js?v=1"></script>
+  <script src="assets/app.js?v=1"></script>
+  <script src="assets/shopping.js?v=1"></script>
+</body>
+
+</html>
