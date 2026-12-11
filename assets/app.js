@@ -1,11 +1,10 @@
 // ==========================================================================
 // Weekly Meals – shared code used by every page
-// (saving, optional Firebase sync, week dates, quantities, shopping list,
+// (users, saving, Firebase sync, week dates, quantities, shopping list,
 //  weekly ideas, navigation and footer)
 // ==========================================================================
 
-const APP_VERSION = '2';
-const STORE_KEY = 'weeklyMeals.v1';
+const APP_VERSION = '3';
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const UNITS = ['', 'g', 'ml', 'tbsp', 'tsp', 'clove', 'tin', 'jar', 'pack', 'cube', 'bunch', 'thumb'];
@@ -14,7 +13,7 @@ const IDEAS_PER_WEEK = 6;
 const App = {
   state: null,
   onChange: null,          // each page sets this to redraw when data changes (e.g. from another phone)
-  cloud: { ready: false, user: null, ref: null, pushTimer: null, lastPushed: 0 },
+  cloud: { user: null, ref: null, pushTimer: null, lastPushed: 0, unsub: null },
 };
 
 // ---------- Small helpers ----------
@@ -82,12 +81,21 @@ function setWeekKey(key) {
 
 function shiftWeek(key, weeks) { return isoDate(addDays(parseISO(key), weeks * 7)); }
 
-// ---------- Saving ----------
+// ---------- Users and saving ----------
+//
+// Each user signs in on index.html. Their meals, plans and shopping ticks are
+// one Firestore document (mealData/{uid}), with a copy kept on the device
+// (localStorage) so pages open instantly and work with a poor signal.
+
+const LEGACY_KEY = 'weeklyMeals.v1';            // data saved by versions 1 and 2 (before user logins)
+const USER_KEY = uid => `weeklyMeals.user.${uid}`;
+const LOCAL_UID = 'local';                       // used only when Firebase is not set up
+const LOGIN_DOMAIN = 'users.weekly-meals.app';   // usernames become name@this for Firebase sign-in (no email is ever sent)
 
 function freshState() {
   return {
     settings: { startDay: 1, defaultPeople: 4 },
-    meals: clone(MY_MEALS),
+    meals: [],
     plans: {},
     ideas: {},
     dismissed: [],
@@ -95,60 +103,109 @@ function freshState() {
   };
 }
 
-function loadState() {
-  let s = null;
-  try { s = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { s = null; }
-  App.state = tidyState(s || freshState());
-}
-
 function tidyState(s) {
   const base = freshState();
+  s = s || base;
   s.settings = Object.assign(base.settings, s.settings || {});
-  s.meals = Array.isArray(s.meals) ? s.meals : base.meals;
+  s.meals = Array.isArray(s.meals) ? s.meals : [];
   s.plans = s.plans || {};
   s.ideas = s.ideas || {};
+  Object.keys(s.ideas).forEach(k => { if (Array.isArray(s.ideas[k])) s.ideas[k] = { ids: s.ideas[k], basis: [] }; });
   s.dismissed = s.dismissed || [];
   s.updatedAt = s.updatedAt || Date.now();
   return s;
 }
 
+function currentUid() { return localStorage.getItem('wm.uid'); }
+function currentName() { return localStorage.getItem('wm.name') || ''; }
+
+function readCache(uid) {
+  try { return JSON.parse(localStorage.getItem(USER_KEY(uid))); } catch (e) { return null; }
+}
+
+function writeCache(uid, state) {
+  try { localStorage.setItem(USER_KEY(uid), JSON.stringify(state)); } catch (e) { /* storage full or blocked */ }
+}
+
+function loadState() {
+  App.state = tidyState(readCache(currentUid()));
+}
+
 function saveState() {
   App.state.updatedAt = Date.now();
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(App.state)); } catch (e) { /* storage full or blocked */ }
+  writeCache(currentUid(), App.state);
   queueCloudPush();
 }
 
-// ---------- Optional Firebase sync (see README) ----------
+// Called by the sign-in page once someone has signed in (or chosen "this device only")
+function rememberUser(uid, name, state) {
+  localStorage.setItem('wm.uid', uid);
+  localStorage.setItem('wm.name', name);
+  writeCache(uid, tidyState(state));
+  sessionStorage.removeItem('wm.week');
+}
+
+function forgetUser() {
+  localStorage.removeItem('wm.uid');
+  localStorage.removeItem('wm.name');
+  sessionStorage.removeItem('wm.week');
+}
+
+function signOut() {
+  forgetUser();
+  const go = () => { location.href = 'index.html'; };
+  if (cloudEnabled() && firebase.apps.length) firebase.auth().signOut().then(go, go);
+  else go();
+}
+
+// ---------- Firebase ----------
 
 function cloudEnabled() {
   return typeof firebaseConfig === 'object' && firebaseConfig && firebaseConfig.apiKey && typeof firebase !== 'undefined';
 }
 
+function initFirebase() {
+  if (!cloudEnabled()) return null;
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+    try { firebase.firestore().settings({ experimentalForceLongPolling: true }); } catch (e) { /* already set */ }
+  }
+  return firebase.firestore();
+}
+
+function usernameToEmail(name) {
+  let s = slug(name);
+  if (s === 'meal') {   // name had no letters or numbers slug() could keep
+    s = 'u' + Array.from(name).map(c => c.codePointAt(0).toString(36)).join('');
+  }
+  return `${s}@${LOGIN_DOMAIN}`;
+}
+
+// Keeps this page in step with the signed-in user's Firestore document
 function startCloud() {
-  if (!cloudEnabled()) return;
-  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-  const db = firebase.firestore();
-  try { db.settings({ experimentalForceLongPolling: true }); } catch (e) { /* already set */ }
-  App.cloud.ready = true;
+  const db = initFirebase();
+  if (!db || currentUid() === LOCAL_UID) { setSyncBadge(); return; }
 
   firebase.auth().onAuthStateChanged(user => {
+    if (!user || user.uid !== currentUid()) {           // signed out, or a different user: back to sign-in
+      forgetUser();
+      location.replace('index.html');
+      return;
+    }
     App.cloud.user = user;
-    if (App.cloud.unsub) { App.cloud.unsub(); App.cloud.unsub = null; }
-    setSyncBadge();
-    if (!user) return;
-
-    App.cloud.ref = db.collection('households').doc(user.uid);
+    App.cloud.ref = db.collection('mealData').doc(user.uid);
+    if (App.cloud.unsub) App.cloud.unsub();
     App.cloud.unsub = App.cloud.ref.onSnapshot(snap => {
       const remote = snap.exists ? snap.data() : null;
-      if (!remote || !remote.data) { pushToCloud(); return; }          // first phone: upload what is here
-      if (remote.updatedAt === App.cloud.lastPushed) return;           // our own save coming back
-      if (remote.updatedAt > App.state.updatedAt) {
+      if (!remote || !remote.data) { pushToCloud(); return; }
+      if (remote.updatedAt === App.cloud.lastPushed) { setSyncBadge('Synced'); return; }   // our own save
+      if (remote.updatedAt > App.state.updatedAt) {                                      // changed on another device
         try {
           App.state = tidyState(JSON.parse(remote.data));
-          localStorage.setItem(STORE_KEY, JSON.stringify(App.state));
+          writeCache(user.uid, App.state);
           if (App.onChange) App.onChange();
         } catch (e) { console.error(e); }
-      } else if (remote.updatedAt < App.state.updatedAt) {
+      } else if (remote.updatedAt < App.state.updatedAt) {                               // this device is newer
         pushToCloud();
       }
       setSyncBadge('Synced');
@@ -157,16 +214,22 @@ function startCloud() {
 }
 
 function queueCloudPush() {
-  if (!App.cloud.user) return;
+  if (!App.cloud.ref) return;
   clearTimeout(App.cloud.pushTimer);
   setSyncBadge('Saving…');
   App.cloud.pushTimer = setTimeout(pushToCloud, 800);
 }
 
+// Save to Firebase straight away (used before moving to another page)
+function flushCloud() {
+  clearTimeout(App.cloud.pushTimer);
+  return App.cloud.ref ? pushToCloud() : Promise.resolve();
+}
+
 function pushToCloud() {
-  if (!App.cloud.ref) return;
+  if (!App.cloud.ref) return Promise.resolve();
   App.cloud.lastPushed = App.state.updatedAt;
-  App.cloud.ref.set({ data: JSON.stringify(App.state), updatedAt: App.state.updatedAt })
+  return App.cloud.ref.set({ data: JSON.stringify(App.state), updatedAt: App.state.updatedAt })
     .then(() => setSyncBadge('Synced'))
     .catch(err => { console.error(err); setSyncBadge('Sync error'); });
 }
@@ -174,17 +237,21 @@ function pushToCloud() {
 function setSyncBadge(text) {
   const el = $('#syncBadge');
   if (!el) return;
-  if (!cloudEnabled()) { el.textContent = 'Saved on this device'; return; }
-  if (!App.cloud.user) { el.innerHTML = '<a href="settings.html">Not syncing</a>'; return; }
-  el.textContent = text || 'Synced';
+  if (!cloudEnabled() || currentUid() === LOCAL_UID) { el.textContent = 'Saved on this device'; return; }
+  el.textContent = text || 'Connecting…';
 }
 
 // ---------- Meals ----------
 
 function allMeals() { return App.state.meals; }
 
+// Every meal the site knows about: the original list plus the ideas list
+const BUILT_IN_MEALS = [...MY_MEALS, ...IDEAS_POOL];
+
+function builtInMeal(id) { return BUILT_IN_MEALS.find(m => m.id === id) || null; }
+
 function mealById(id) {
-  return App.state.meals.find(m => m.id === id) || IDEAS_POOL.find(m => m.id === id) || null;
+  return App.state.meals.find(m => m.id === id) || builtInMeal(id);
 }
 
 function inLibrary(id) { return App.state.meals.some(m => m.id === id); }
@@ -198,7 +265,7 @@ function uniqueMealId(name) {
 
 function mealSourceText(m) {
   if (!m.source) return '';
-  return m.source === 'Idea' ? 'New idea' : m.source;
+  return m.source === 'Idea' ? '' : m.source;
 }
 
 // ---------- Weekly plans ----------
@@ -332,7 +399,7 @@ function topTastes(key, count = 3) {
 }
 
 function ideaCandidates(exclude = []) {
-  return IDEAS_POOL.filter(m => !inLibrary(m.id) && !App.state.dismissed.includes(m.id) && !exclude.includes(m.id));
+  return BUILT_IN_MEALS.filter(m => !inLibrary(m.id) && !App.state.dismissed.includes(m.id) && !exclude.includes(m.id));
 }
 
 function pickIdeas(key, seed, exclude = []) {
@@ -373,7 +440,7 @@ function refreshIdeas(key) {
 }
 
 function addIdeaToLibrary(id) {
-  const idea = IDEAS_POOL.find(m => m.id === id);
+  const idea = builtInMeal(id);
   if (!idea || inLibrary(id)) return;
   App.state.meals.push(clone(idea));
   saveState();
@@ -382,7 +449,7 @@ function addIdeaToLibrary(id) {
 // ---------- Page frame: navigation and footer ----------
 
 const PAGES = [
-  ['index.html', 'This week', 'week'],
+  ['week.html', 'This week', 'week'],
   ['shopping.html', 'Shopping list', 'shopping'],
   ['meals.html', 'Our meals', 'meals'],
   ['ideas.html', 'New ideas', 'ideas'],
@@ -397,7 +464,10 @@ function drawFrame() {
     nav.innerHTML = PAGES.map(([href, label, id]) => {
       const link = week && id !== 'settings' ? `${href}?w=${week}` : href;
       return `<a href="${link}"${id === page ? ' aria-current="page"' : ''}>${label}</a>`;
-    }).join('') + '<span id="syncBadge" class="sync"></span>';
+    }).join('')
+      + `<span class="who">${esc(currentName())} · <button type="button" class="linkbtn" id="signOutBtn">Sign out</button></span>`
+      + '<span id="syncBadge" class="sync"></span>';
+    $('#signOutBtn').addEventListener('click', signOut);
   }
   document.body.insertAdjacentHTML('beforeend', `<footer class="ver">Version ${APP_VERSION} · Created by Connor Dennison</footer>`);
   setSyncBadge();
@@ -419,11 +489,20 @@ function toast(text) {
 }
 
 // ---------- Start ----------
+// The sign-in page (data-page="login") runs its own start-up in login.js.
 
-loadState();
-currentWeekKey();
-drawFrame();
-startCloud();
-window.addEventListener('storage', e => {           // another tab on the same device
-  if (e.key === STORE_KEY) { loadState(); if (App.onChange) App.onChange(); }
-});
+if (document.body.dataset.page !== 'login') {
+  if (!currentUid() || !readCache(currentUid())) {
+    App.state = freshState();                 // lets the page script load harmlessly while we leave
+    document.documentElement.style.visibility = 'hidden';
+    location.replace('index.html');          // nobody signed in on this device yet
+  } else {
+    loadState();
+    currentWeekKey();
+    drawFrame();
+    startCloud();
+    window.addEventListener('storage', e => {   // another tab on the same device
+      if (e.key === USER_KEY(currentUid())) { loadState(); if (App.onChange) App.onChange(); }
+    });
+  }
+}

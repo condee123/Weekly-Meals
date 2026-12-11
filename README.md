@@ -1,3 +1,12 @@
+# Version 3: a login for each person
+* **New sign-in page** (`index.html`): choose your name from the list and enter your password, or pick **＋ New user…** to create one (name + password). You stay signed in on that phone until you press **Sign out** (top bar or Settings).
+* **Everyone has their own meals.** A new user starts by ticking the meals they usually eat from the full list (the original 23 plus the ideas). Random picks, the drop-downs and New ideas only use that person's list. **Our meals > Choose from the full list** adds more later.
+* **Plans and shopping list sync per user.** Sign in with the same name on another phone or computer and the same week, people counts and ticked shopping items appear.
+* **Bringing over what you already have:** the first time someone signs in on a phone that was used with version 1 or 2, it offers to copy that phone's meals and plans into their account.
+* The planner page is now `week.html`. **Settings** has your account (change password, sign out); the old household sign-in is gone.
+* **Publish the new `firestore.rules`** in the Firebase console (Firestore Database > Rules). Without it the name list and sign-in will be refused.
+* Files: `index.html` (now the sign-in page), `week.html` (new: the planner, was `index.html`), `meals.html`, `settings.html`, `assets/login.js` (new), `assets/app.js`, `assets/meals.js`, `assets/settings.js`, `assets/week.js`, `assets/shopping.js`, `assets/style.css`, `firestore.rules`, `README.md`; `shopping.html` and `ideas.html` have link and `?v=3` changes only.
+
 # Version 2: Firebase connected
 * `assets/config.js` now holds the Firebase project **weekly-meals-b3dfb**. Sign in on each phone under **Settings > Share between phones** with the household login to sync meals, plans and shopping lists.
 * Firestore must be created and `firestore.rules` published in that project, with `condee123.github.io` in Authentication > Settings > Authorised domains.
@@ -14,11 +23,12 @@ Static site for GitHub Pages. Works straight away with everything saved on the d
 ## Pages
 | File | Purpose |
 |---|---|
-| `index.html` | **This week.** One card per night: choose a meal from the drop-down or press 🎲 Random, set the number of people (− / +), and press Keep to lock a night. Buttons at the top fill the empty nights, randomise the whole week, or clear it. Arrows move between weeks. |
+| `index.html` | **Sign in.** Name list from Firestore `userList`, password, or create a new user. |
+| `week.html` | **This week.** One card per night: choose a meal from the drop-down or press 🎲 Random, set the number of people (− / +), and press Keep to lock a night. Buttons at the top fill the empty nights, randomise the whole week, or clear it. Arrows move between weeks. |
 | `shopping.html` | **Shopping list.** Every ingredient for the week, scaled to the people each night, added together and grouped by aisle, with which meal each item is for. Tick items off (saved per week), hide ticked items, add extra items, copy, share or print. Herbs, spices, oils and stock cubes are listed separately under "Check the cupboard". |
-| `meals.html` | **Our meals.** The library the planner picks from (starts with your 23 meals). Search, sort by most chosen, add a meal, or edit ingredients, quantities, tags, source, notes and a recipe link. |
+| `meals.html` | **Our meals.** Each user's own list that the planner picks from. New users tick theirs from the full list first. Search, sort by most chosen, add a meal, or edit ingredients, quantities, tags, source, notes and a recipe link. |
 | `ideas.html` | **New ideas.** Six new meals each week from a list of about 40, leaning towards the tags (chicken, pasta, curry, slow cooker...) of what you have chosen over the last four weeks. Add to our meals, Not for us, or Show different ideas. This week's ideas can also be picked straight from the drop-downs on This week. |
-| `settings.html` | Week start day (e.g. your shopping day), default number of people, phone sync sign-in, backup download/restore, reset. |
+| `settings.html` | Week start day (e.g. your shopping day), default number of people, change password, sign out, backup download/restore, reset your own data. |
 
 | Asset | Purpose |
 |---|---|
@@ -38,12 +48,17 @@ Each meal's quantities are for its `serves` number (4 for all the starting meals
 1. Upload every file and the `assets` folder to the repo `condee123/Weekly-Meals` (replace the empty `index.html`).
 2. Repo **Settings > Pages**: Source "Deploy from a branch", branch `main`, folder `/ (root)`. The site appears at `https://condee123.github.io/Weekly-Meals/`.
 
-## Share between phones (optional, Firebase)
-Without this, each phone keeps its own plans.
-1. (Done: project `weekly-meals-b3dfb`.) In the [Firebase console](https://console.firebase.google.com) create a project (e.g. `weekly-meals`). Add a **Web app** and copy its `firebaseConfig` into `assets/config.js` in place of `null`.
-2. **Security > Authentication > Sign-in method:** turn on Email/Password. **Users > Add user:** create one household login (email and password).
-3. **Firestore Database > Create database**, then **Rules:** paste `firestore.rules` and Publish.
-4. **Security > Authentication > Settings > Authorised domains:** add `condee123.github.io`.
-5. On each phone open Settings and sign in with the household login. The first phone to sign in uploads what it has; after that every change syncs to all of them.
+## Users and Firebase
+Firebase project: `weekly-meals-b3dfb` (settings in `assets/config.js`).
 
-Data is one document per household login: `households/{uid}`.
+**Console set-up (once):**
+1. **Security > Authentication > Sign-in method:** Email/Password turned on.
+2. **Security > Authentication > Settings > Authorised domains:** `condee123.github.io` added.
+3. **Firestore Database:** created (Standard edition), and the contents of `firestore.rules` pasted into **Rules** and published.
+4. You don't need to add users in the console: people create their own from **＋ New user…** on the sign-in page. The household login from version 2 isn't used any more and can be deleted from Authentication > Users.
+
+**How it works:** a name like "Connor" signs in to Firebase as `connor@users.weekly-meals.app` (made up; no email is ever sent). The name list is the `userList` collection (anyone can read the names, nothing else). Each user's meals, plans and shopping ticks are one document, `mealData/{uid}`, which only that user can read or write. A copy is kept on each phone so pages open instantly.
+
+**Forgotten password:** there is no reset email (the addresses aren't real). The person can change their password in Settings while signed in. If it's completely forgotten: in the Firebase console delete their user under Authentication > Users and their entry in Firestore `userList`, then they create the name again. Their old meals and plans are left in `mealData` under the old ID; ask me if you need them moved across.
+
+**Without Firebase:** if `assets/config.js` is set back to `null`, the sign-in page offers "Continue on this device" and everything is saved on that device only.

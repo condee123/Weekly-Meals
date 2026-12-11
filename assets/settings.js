@@ -1,6 +1,6 @@
 // ==========================================================================
 // Weekly Meals – settings (settings.html)
-// Week start day, default people, sharing between phones, backups.
+// Week start day, default people, account (password, sign out), backups.
 // ==========================================================================
 
 function drawSettings() {
@@ -8,16 +8,9 @@ function drawSettings() {
   $('#startDay').innerHTML = DAY_NAMES.map((d, i) => `<option value="${i}"${Number(s.startDay) === i ? ' selected' : ''}>${d}</option>`).join('');
   $('#defaultPeople').value = s.defaultPeople;
 
-  // Sync card
-  const on = cloudEnabled();
-  $('#syncOff').hidden = on;
-  $('#syncOn').hidden = !on;
-  if (on) {
-    const user = App.cloud.user;
-    $('#signInForm').hidden = !!user;
-    $('#signedIn').hidden = !user;
-    if (user) $('#whoami').textContent = user.email;
-  }
+  // Account card
+  $('#whoami').textContent = currentName();
+  $('#pwBox').hidden = !cloudEnabled() || currentUid() === LOCAL_UID;
 }
 
 $('#prefsForm').addEventListener('submit', e => {
@@ -35,18 +28,25 @@ $('#prefsForm').addEventListener('submit', e => {
   drawSettings();
 });
 
-// ---------- Sharing between phones (Firebase) ----------
+// ---------- Change password ----------
 
-const signInForm = $('#signInForm');
-if (signInForm) {
-  signInForm.addEventListener('submit', e => {
-    e.preventDefault();
-    $('#syncMsg').textContent = 'Signing in…';
-    firebase.auth().signInWithEmailAndPassword($('#email').value.trim(), $('#pw').value)
-      .then(() => { $('#syncMsg').textContent = ''; $('#pw').value = ''; toast('Signed in: your meals now sync'); drawSettings(); })
-      .catch(err => { $('#syncMsg').textContent = 'Could not sign in: ' + (err.code || err.message).replace('auth/', '').replace(/-/g, ' '); });
-  });
-}
+$('#pwForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const msg = $('#pwMsg');
+  const user = firebase.auth().currentUser;
+  if (!user) { msg.textContent = 'Still connecting, try again in a moment.'; return; }
+  msg.textContent = 'Changing…';
+  const cred = firebase.auth.EmailAuthProvider.credential(user.email, $('#curPw').value);
+  user.reauthenticateWithCredential(cred)
+    .then(() => user.updatePassword($('#newPw').value))
+    .then(() => { msg.textContent = 'Password changed.'; e.target.reset(); })
+    .catch(err => {
+      const c = err.code || '';
+      msg.textContent = /wrong-password|invalid-credential/.test(c) ? 'The current password is not right.'
+        : /weak-password/.test(c) ? 'The new password needs at least 6 characters.'
+        : 'Could not change it: ' + (err.message || c);
+    });
+});
 
 // ---------- Backups ----------
 
@@ -80,17 +80,14 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-action]');
   if (!b) return;
   switch (b.dataset.action) {
-    case 'sign-out':
-      firebase.auth().signOut().then(() => { toast('Signed out: saving on this device only'); drawSettings(); });
-      break;
+    case 'sign-out': signOut(); break;
     case 'backup': downloadBackup(); break;
     case 'reset':
-      if (prompt('This deletes every planned week and puts the meal list back to how it started. Type RESET to carry on.') !== 'RESET') return;
+      if (prompt('This deletes all of your planned weeks and empties your meal list. Type RESET to carry on.') !== 'RESET') return;
       App.state = freshState();
       sessionStorage.removeItem('wm.week');
       saveState();
-      toast('Everything has been reset');
-      drawSettings();
+      flushCloud().finally(() => { location.href = 'meals.html?setup=1'; });
       break;
     default: break;
   }
@@ -98,4 +95,3 @@ document.addEventListener('click', e => {
 
 App.onChange = drawSettings;
 drawSettings();
-if (cloudEnabled()) firebase.auth().onAuthStateChanged(() => drawSettings());

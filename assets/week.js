@@ -1,5 +1,5 @@
 // ==========================================================================
-// Weekly Meals – "This week" page (index.html)
+// Weekly Meals – "This week" page (week.html)
 // Pick a meal for each night, or let the random generator do it.
 // ==========================================================================
 
@@ -25,6 +25,7 @@ function drawWeek() {
   const start = parseISO(weekKey);
   const today = isoDate(new Date());
 
+  $('#noMeals').hidden = allMeals().length > 0;
   $('#weekTitle').textContent = weekLabel(weekKey);
   $('#weekSub').textContent = weekKey === thisWeekKey() ? 'This week' : (weekKey > thisWeekKey() ? 'A future week' : 'A past week');
   $('#incIdeas').checked = includeIdeas;

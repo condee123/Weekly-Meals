@@ -27,6 +27,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -290,6 +292,26 @@ body.hide-done .shop-item.done { display: none; }
 label.button { margin: 0; font-weight: 600; }
 .button.ghost-label { background: rgba(255, 180, 140, .1); color: #ffd3bd; box-shadow: inset 0 0 0 1px rgba(255, 180, 140, .25); }
 .button.ghost-label:hover { background: rgba(255, 180, 140, .18); }
+
+/* ---------- Sign-in page ---------- */
+
+body.login-page { display: grid; place-items: center; padding: 24px 14px; }
+.login-card { width: min(440px, 100%); padding: 30px; margin: 0; }
+.login-brand { margin-bottom: 18px; font-size: .95rem; }
+.login-card h2 { margin-top: 4px; }
+.who { color: var(--muted); font-size: .9rem; }
+button.linkbtn { background: none; color: var(--accent); padding: 0; font-weight: 500; box-shadow: none; }
+button.linkbtn:hover { background: none; color: #fff; text-decoration: underline; }
+
+/* ---------- Meal picker ---------- */
+
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 16px 0; }
+.pick-item { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); font-weight: 500; cursor: pointer; }
+.pick-item input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.pick-item.on { border-color: var(--primary-2); background: rgba(232, 89, 12, .12); }
+.pick-bar { position: sticky; bottom: 0; padding: 12px 0; background: linear-gradient(transparent, var(--bg) 35%); }
+.banner { border-color: var(--primary-2); }
+.banner p { margin: 0; }
 
 /* ---------- Phones ---------- */
 

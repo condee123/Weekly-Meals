@@ -74,6 +74,7 @@ function openEditor(id) {
 function closeEditor() {
   editingId = null;
   $('#editor').hidden = true;
+  if (!allMeals().length) { openPicker(); return; }
   $('#library').hidden = false;
   drawMeals();
 }
@@ -117,6 +118,58 @@ function deleteMeal() {
   closeEditor();
 }
 
+// ---------- Choose from the full list ----------
+
+const picked = new Set();
+
+function drawPicker() {
+  const q = $('#pickSearch').value.trim().toLowerCase();
+  const list = BUILT_IN_MEALS
+    .filter(m => !inLibrary(m.id))
+    .filter(m => !q || m.name.toLowerCase().includes(q) || (m.tags || []).some(t => t.includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  $('#pickList').innerHTML = list.map(m => `
+    <label class="pick-item${picked.has(m.id) ? ' on' : ''}">
+      <input type="checkbox" data-pick="${esc(m.id)}"${picked.has(m.id) ? ' checked' : ''}>
+      <span>
+        <b>${esc(m.name)}</b>
+        <span class="hint">${(m.tags || []).slice(0, 4).map(esc).join(' · ')}</span>
+      </span>
+    </label>`).join('') || '<p class="empty">No more meals match. Add your own instead.</p>';
+  $('#pickAdd').textContent = picked.size ? `Add ${picked.size} ${picked.size === 1 ? 'meal' : 'meals'}` : 'Add the ticked meals';
+  $('#pickAdd').disabled = !picked.size;
+}
+
+function openPicker() {
+  picked.clear();
+  $('#pickSearch').value = '';
+  const first = !allMeals().length;
+  $('#pickTitle').textContent = first ? `Welcome ${currentName()}: choose the meals you usually eat` : 'Add meals from the full list';
+  $('#pickCancel').hidden = first;
+  $('#picker').hidden = false;
+  $('#library').hidden = true;
+  $('#editor').hidden = true;
+  drawPicker();
+  window.scrollTo(0, 0);
+}
+
+function closePicker() {
+  $('#picker').hidden = true;
+  $('#library').hidden = false;
+  history.replaceState(null, '', 'meals.html');
+  drawMeals();
+}
+
+function addPicked() {
+  BUILT_IN_MEALS.filter(m => picked.has(m.id) && !inLibrary(m.id)).forEach(m => App.state.meals.push(clone(m)));
+  saveState();
+  toast(`${picked.size} ${picked.size === 1 ? 'meal' : 'meals'} added`);
+  const firstTime = new URLSearchParams(location.search).get('setup');
+  picked.clear();
+  if (firstTime) { flushCloud().finally(() => { location.href = 'week.html'; }); return; }
+  closePicker();
+}
+
 // ---------- Events ----------
 
 document.addEventListener('click', e => {
@@ -125,6 +178,15 @@ document.addEventListener('click', e => {
   switch (b.dataset.action) {
     case 'edit': openEditor(b.dataset.id); break;
     case 'new': openEditor(''); break;
+    case 'pick': openPicker(); break;
+    case 'pick-add': addPicked(); break;
+    case 'pick-cancel': closePicker(); break;
+    case 'pick-own': $('#picker').hidden = true; openEditor(''); break;
+    case 'pick-all':
+      document.querySelectorAll('[data-pick]').forEach(c => picked.add(c.dataset.pick));
+      drawPicker();
+      break;
+    case 'pick-none': picked.clear(); drawPicker(); break;
     case 'add-ing':
       $('#ingRows').insertAdjacentHTML('beforeend', ingredientRow());
       $('#ingRows').lastElementChild.querySelector('input').focus();
@@ -138,9 +200,17 @@ document.addEventListener('click', e => {
 
 $('#edForm').addEventListener('submit', e => { e.preventDefault(); saveEditor(); });
 $('#search').addEventListener('input', drawMeals);
+$('#pickSearch').addEventListener('input', drawPicker);
+document.addEventListener('change', e => {
+  const id = e.target.dataset.pick;
+  if (!id) return;
+  if (e.target.checked) picked.add(id); else picked.delete(id);
+  drawPicker();
+});
 $('#sort').addEventListener('change', drawMeals);
 
-App.onChange = () => { if (editingId === null) drawMeals(); };
+App.onChange = () => { if (editingId === null && $('#picker').hidden) drawMeals(); };
 drawMeals();
+if (new URLSearchParams(location.search).get('setup') || !allMeals().length) openPicker();
 const want = new URLSearchParams(location.search).get('edit');
 if (want && mealById(want)) openEditor(want);

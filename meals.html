@@ -10,12 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 
 <body data-page="meals">
   <header class="topbar">
-    <a class="brand" href="index.html">Weekly Meals</a>
+    <a class="brand" href="week.html">Weekly Meals</a>
     <nav id="nav" aria-label="Main"></nav>
   </header>
 
@@ -35,13 +35,31 @@
             <option value="name">A to Z</option>
             <option value="popular">Most chosen</option>
           </select>
-          <button type="button" data-action="new">＋ Add a meal</button>
+          <button type="button" class="ghost" data-action="pick">＋ Choose from the full list</button>
+          <button type="button" data-action="new">＋ Add your own meal</button>
         </div>
         <p class="hint"><span id="mealCount"></span> · new ones can be added from <a href="ideas.html">New ideas</a></p>
       </section>
 
       <div id="mealList" class="meal-grid"></div>
     </div>
+
+    <section id="picker" class="card" hidden>
+      <h2 id="pickTitle">Choose the meals you usually eat</h2>
+      <p class="lead">Tick every meal you eat regularly. These become your list for picking and randomising each week. You can change the ingredients afterwards, add your own meals, and pick up more from New ideas.</p>
+      <div class="filters">
+        <label for="pickSearch" class="sr-only">Search the full list</label>
+        <input id="pickSearch" type="search" placeholder="Search, e.g. chicken, curry, pasta">
+        <button type="button" class="ghost small" data-action="pick-all">Tick all shown</button>
+        <button type="button" class="ghost small" data-action="pick-none">Untick all</button>
+      </div>
+      <div id="pickList" class="pick-grid"></div>
+      <div class="toolbar pick-bar">
+        <button type="button" id="pickAdd" data-action="pick-add">Add the ticked meals</button>
+        <button type="button" class="ghost" data-action="pick-cancel" id="pickCancel">Cancel</button>
+        <button type="button" class="ghost" data-action="pick-own">Add my own meal instead</button>
+      </div>
+    </section>
 
     <section id="editor" class="card" hidden>
       <h2 id="edTitle">Edit meal</h2>
@@ -93,10 +111,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="assets/config.js?v=2"></script>
-  <script src="assets/meals-data.js?v=2"></script>
-  <script src="assets/app.js?v=2"></script>
-  <script src="assets/meals.js?v=2"></script>
+  <script src="assets/config.js?v=3"></script>
+  <script src="assets/meals-data.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
+  <script src="assets/meals.js?v=3"></script>
 </body>
 
 </html>

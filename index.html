@@ -5,79 +5,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0d0f14">
-  <title>Weekly Meals – This week</title>
+  <title>Weekly Meals – Sign in</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/style.css?v=2">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 
-<body data-page="week">
-  <header class="topbar">
-    <a class="brand" href="index.html">Weekly Meals</a>
-    <nav id="nav" aria-label="Main"></nav>
-  </header>
+<body class="login-page" data-page="login">
+  <main class="card login-card">
+    <div class="brand login-brand">Weekly Meals</div>
+    <h1>Who's planning?</h1>
+    <p class="lead">Choose your name and enter your password. Your meals, weekly plans and shopping list follow you onto any phone you sign in on.</p>
 
-  <main>
-    <div class="eyebrow">Meal planner</div>
-    <h1>This week's meals</h1>
-    <p class="lead">Choose a meal for each night, or let the dice pick for you. Set how many people are eating each night.</p>
+    <!-- Sign in -->
+    <form id="signInForm">
+      <label for="who">Name</label>
+      <select id="who" required>
+        <option value="">Loading names…</option>
+      </select>
 
-    <section class="card">
-      <div class="week-head">
-        <button type="button" class="ghost" data-action="prev" aria-label="Previous week">←</button>
-        <div class="week-title">
-          <strong id="weekTitle"></strong>
-          <div id="weekSub" class="lead"></div>
-        </div>
-        <button type="button" class="ghost" data-action="next" aria-label="Next week">→</button>
-        <button type="button" class="ghost small" data-action="now">This week</button>
-        <label class="jump" for="jump">Go to week of
-          <input id="jump" type="date">
-        </label>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" required autocomplete="current-password">
+
+      <button type="submit" id="signInBtn">Sign in</button>
+    </form>
+
+    <!-- New user -->
+    <form id="newUserForm" hidden>
+      <h2>New user</h2>
+      <label for="newName">Your name <span class="hint">shown in the name list, e.g. Connor</span></label>
+      <input id="newName" maxlength="30" required autocomplete="username">
+
+      <label for="newPw">Choose a password <span class="hint">at least 6 characters; there is no "forgotten password" email, so pick one you'll remember</span></label>
+      <input id="newPw" type="password" minlength="6" required autocomplete="new-password">
+
+      <label for="newPw2">Type it again</label>
+      <input id="newPw2" type="password" minlength="6" required autocomplete="new-password">
+
+      <div class="toolbar">
+        <button type="submit" id="newUserBtn">Create and sign in</button>
+        <button type="button" class="ghost" data-action="cancel-new">Back</button>
       </div>
-    </section>
+    </form>
 
-    <section class="card">
-      <div class="card-head">
-        <div class="toolbar">
-          <button type="button" data-action="fill">🎲 Fill empty nights</button>
-          <button type="button" class="ghost" data-action="all">🎲 Random week</button>
-          <button type="button" class="ghost" data-action="clear">Clear week</button>
-        </div>
-        <label class="toggle" for="incIdeas">
-          <input id="incIdeas" type="checkbox">
-          Include this week's new ideas in the random pick
-        </label>
-      </div>
-      <p class="hint">Random picks avoid repeats in the same week, try not to repeat last week, avoid the same meat two nights running, and keep Sunday dinner for Sunday. Press <b>Keep</b> on a night to stop it changing.</p>
-    </section>
-
-    <div id="nights" class="nights">
-      <p class="empty">Loading…</p>
+    <!-- Only shown if Firebase is not set up in assets/config.js -->
+    <div id="localOnly" hidden>
+      <p class="lead">Firebase is not set up, so there are no user logins. Everything is saved on this device only.</p>
+      <button type="button" data-action="local">Continue on this device</button>
     </div>
 
-    <section class="card summary-bar">
-      <p id="summary" role="status" aria-live="polite"></p>
-      <div class="toolbar">
-        <div class="people-all">
-          <label for="allPeople" class="toggle">Set every night to</label>
-          <input id="allPeople" type="number" min="1" max="20">
-          <button type="button" class="ghost small" data-action="everyone">people</button>
-        </div>
-        <a id="toShop" class="button" href="shopping.html">🛒 Shopping list →</a>
-      </div>
-    </section>
+    <p id="message" class="note" role="status" aria-live="polite"></p>
   </main>
+
+  <noscript>
+    <p class="note note--error">This site needs JavaScript enabled.</p>
+  </noscript>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="assets/config.js?v=2"></script>
-  <script src="assets/meals-data.js?v=2"></script>
-  <script src="assets/app.js?v=2"></script>
-  <script src="assets/week.js?v=2"></script>
+  <script src="assets/config.js?v=3"></script>
+  <script src="assets/meals-data.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
+  <script src="assets/login.js?v=3"></script>
 </body>
 
 </html>

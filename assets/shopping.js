@@ -36,7 +36,7 @@ function drawShopping() {
   const meals = plan.nights.map((n, i) => ({ n, d: addDays(start, i), m: n.mealId && mealById(n.mealId) })).filter(x => x.m);
   $('#weekMeals').innerHTML = meals.length
     ? meals.map(x => `<li><b>${DAY_NAMES[x.d.getDay()].slice(0, 3)}</b> ${esc(x.m.name)} <span class="hint-inline">× ${x.n.people}</span></li>`).join('')
-    : `<li class="empty">No meals planned for this week yet. <a href="index.html?w=${shopKey}">Plan the week</a>.</li>`;
+    : `<li class="empty">No meals planned for this week yet. <a href="week.html?w=${shopKey}">Plan the week</a>.</li>`;
 
   // Extras typed in by hand
   const extras = plan.extras.map(x => ({ key: 'extra|' + x, name: x, qty: null, unit: '', extra: true }));
